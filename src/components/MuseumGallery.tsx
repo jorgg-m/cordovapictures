@@ -45,7 +45,7 @@ function CloseButton({ onClose }: { onClose: () => void }) {
         e.stopPropagation();
         onClose();
       }}
-      className="absolute left-8 top-20 z-10 text-ink/80 hover:text-ink"
+      className="absolute left-8 top-20 z-10 cursor-pointer text-ink/80 hover:text-ink"
     >
       <X size={22} weight="light" />
     </button>
