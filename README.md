@@ -61,3 +61,17 @@ Or without activating the venv:
 - Photos smaller than a target width are not upscaled past their original size
 - Commits that only touch `tools/` or `originals/` do not trigger a Netlify deploy
 - Optimized files under `/images/optimized/*` are cached as immutable on Netlify
+
+## Social share image (Open Graph)
+
+Social crawlers (Facebook, Messenger, Instagram link previews, WhatsApp, LinkedIn, Messages) read JPEG or PNG, not AVIF. `tools/make_og_image.py` builds the share image from `originals/v1/Vogue/Vogue Danna.jpg`:
+
+- Converts to sRGB, scales to 1200 px wide and crops to 1200x630 (anchored to the bottom, so the subject and the VOGUE mark stay in frame)
+- Saves a progressive JPEG, lowering quality until it is under 250 KB (WhatsApp is the strictest about size)
+- Writes `public/og/og-vogue-danna-v1.jpg`, which is committed
+
+```bash
+.venv/bin/python tools/make_og_image.py
+```
+
+The file lives outside `/images/optimized/*`, so it does not get the one-year immutable cache header. Social apps cache previews aggressively, so when you change the image, save it under a new name (for example `-v2`) and update the path in `src/lib/site.ts`.
