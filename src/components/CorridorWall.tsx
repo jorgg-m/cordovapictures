@@ -3,7 +3,6 @@
 import { RefObject, useLayoutEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useReducedMotion } from "motion/react";
 import { ResponsivePicture } from "@/components/ResponsivePicture";
 import type { OptimizedImage } from "@/data/images";
 import { useGalleryStore } from "@/stores/useGalleryStore";
@@ -16,23 +15,18 @@ if (typeof window !== "undefined") {
 type Props = { images: OptimizedImage[]; title: string };
 type El = RefObject<HTMLDivElement | null>;
 
-const TRACK = "flex h-[100dvh] items-center px-10 compact:px-[7vw]";
+const TRACK = "flex h-[100dvh] w-max min-w-full items-center px-10 compact:px-[7vw]";
 const TALL = "h-[calc(100dvh+var(--travel,0px))]";
 const STICKY = "sticky top-0 h-[100dvh] overflow-hidden";
 
 export function CorridorWall({ images, title }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-  useLayoutEffect(() => panWall(wrap, track, !!reduce), [reduce, images.length]);
+  useLayoutEffect(() => panWall(wrap, track), [images.length]);
   return (
-    <section
-      ref={wrap}
-      className={`relative bg-paper ${reduce ? "" : TALL}`}
-      onClick={openPrint}
-    >
-      <div className={reduce ? "" : STICKY}>
-        <div ref={track} className={`${TRACK} ${reduce ? "overflow-x-auto" : "w-max min-w-full"}`}>
+    <section ref={wrap} className={`relative bg-paper ${TALL}`} onClick={openPrint}>
+      <div className={STICKY}>
+        <div ref={track} className={TRACK}>
           {images.map((image, i) => (
             <WallFrame key={image.key} image={image} title={title} index={i} />
           ))}
@@ -50,8 +44,8 @@ function openPrint(e: React.MouseEvent) {
   useGalleryStore.setState({ currentIndex: index, mode: "full" });
 }
 
-function panWall(wrap: El, track: El, reduce: boolean) {
-  if (reduce || !wrap.current || !track.current) return;
+function panWall(wrap: El, track: El) {
+  if (!wrap.current || !track.current) return;
   const sync = () => syncTravel(wrap, track);
   sync();
   ScrollTrigger.addEventListener("refreshInit", sync);
