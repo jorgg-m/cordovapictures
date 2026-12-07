@@ -25,11 +25,17 @@ export function CategoryCard({ title, slug, cover }: Props) {
             decoding="async"
           />
         </motion.div>
-        <div className="absolute inset-0 bg-black/0 transition-colors duration-500 group-hover:bg-black/20" />
-        <h2 className="absolute inset-0 flex items-center justify-center px-4 text-center text-[12px] uppercase tracking-[0.28em] text-white opacity-0 transition-opacity duration-500 group-hover:opacity-100 md:text-[13px]">
+        <div className="absolute inset-0 hidden bg-black/0 transition-colors duration-500 group-hover:bg-black/20 md:block pointer-coarse:hidden" />
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 hidden items-center justify-center px-4 text-center text-[13px] uppercase tracking-[0.28em] text-white opacity-0 transition-opacity duration-500 group-hover:opacity-100 md:flex pointer-coarse:hidden"
+        >
           {title}
-        </h2>
+        </span>
       </article>
+      <h2 className="mt-3 text-center text-[12px] uppercase tracking-[0.28em] text-ink md:sr-only pointer-coarse:not-sr-only">
+        {title}
+      </h2>
     </Link>
   );
 }
