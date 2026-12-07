@@ -50,7 +50,9 @@ function panWall(wrap: El, track: El) {
   sync();
   ScrollTrigger.addEventListener("refreshInit", sync);
   const ctx = gsap.context(() => tweenTrack(wrap, track), wrap);
+  const settle = requestAnimationFrame(() => ScrollTrigger.refresh());
   return () => {
+    cancelAnimationFrame(settle);
     ScrollTrigger.removeEventListener("refreshInit", sync);
     ctx.revert();
     wrap.current?.style.removeProperty("--travel");
@@ -70,6 +72,7 @@ function tweenTrack(wrap: El, track: El) {
   gsap.to(track.current, {
     x: () => -travel(track),
     ease: "none",
+    force3D: true,
     scrollTrigger: wallTrigger(wrap.current),
   });
 }
@@ -79,7 +82,7 @@ function wallTrigger(trigger: HTMLDivElement | null) {
     trigger,
     start: "top top",
     end: "bottom bottom",
-    scrub: true,
+    scrub: 1,
     invalidateOnRefresh: true,
   };
 }
@@ -95,7 +98,7 @@ function WallFrame(p: { image: OptimizedImage; title: string; index: number }) {
         image={{ ...p.image, alt: `${p.title} ${p.index + 1}` }}
         sizes="(max-width: 1060px) 86vw, 70vw"
         className="max-h-[62vh] max-w-full object-contain compact:max-h-[70dvh]"
-        loading="lazy"
+        loading={p.index < 3 ? "eager" : "lazy"}
         decoding="async"
       />
     </button>
