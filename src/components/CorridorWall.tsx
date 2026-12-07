@@ -17,6 +17,8 @@ type Props = { images: OptimizedImage[]; title: string };
 type El = RefObject<HTMLDivElement | null>;
 
 const TRACK = "flex h-[100dvh] items-center px-10 compact:px-[7vw]";
+const TALL = "h-[calc(100dvh+var(--travel,0px))]";
+const STICKY = "sticky top-0 h-[100dvh] overflow-hidden";
 
 export function CorridorWall({ images, title }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
@@ -24,11 +26,17 @@ export function CorridorWall({ images, title }: Props) {
   const reduce = useReducedMotion();
   useLayoutEffect(() => panWall(wrap, track, !!reduce), [reduce, images.length]);
   return (
-    <section ref={wrap} className="relative overflow-hidden bg-paper" onClick={openPrint}>
-      <div ref={track} className={`${TRACK} ${reduce ? "overflow-x-auto" : "w-max min-w-full"}`}>
-        {images.map((image, i) => (
-          <WallFrame key={image.key} image={image} title={title} index={i} />
-        ))}
+    <section
+      ref={wrap}
+      className={`relative bg-paper ${reduce ? "" : TALL}`}
+      onClick={openPrint}
+    >
+      <div className={reduce ? "" : STICKY}>
+        <div ref={track} className={`${TRACK} ${reduce ? "overflow-x-auto" : "w-max min-w-full"}`}>
+          {images.map((image, i) => (
+            <WallFrame key={image.key} image={image} title={title} index={i} />
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -44,11 +52,14 @@ function openPrint(e: React.MouseEvent) {
 
 function panWall(wrap: El, track: El, reduce: boolean) {
   if (reduce || !wrap.current || !track.current) return;
-  ScrollTrigger.normalizeScroll(true);
+  const sync = () => syncTravel(wrap, track);
+  sync();
+  ScrollTrigger.addEventListener("refreshInit", sync);
   const ctx = gsap.context(() => tweenTrack(wrap, track), wrap);
   return () => {
+    ScrollTrigger.removeEventListener("refreshInit", sync);
     ctx.revert();
-    ScrollTrigger.normalizeScroll(false);
+    wrap.current?.style.removeProperty("--travel");
   };
 }
 
@@ -56,22 +67,25 @@ function travel(track: El) {
   return Math.max(0, track.current!.scrollWidth - window.innerWidth);
 }
 
+function syncTravel(wrap: El, track: El) {
+  if (!wrap.current || !track.current) return;
+  wrap.current.style.setProperty("--travel", `${travel(track)}px`);
+}
+
 function tweenTrack(wrap: El, track: El) {
   gsap.to(track.current, {
     x: () => -travel(track),
     ease: "none",
-    scrollTrigger: wallTrigger(wrap.current, track),
+    scrollTrigger: wallTrigger(wrap.current),
   });
 }
 
-function wallTrigger(trigger: HTMLDivElement | null, track: El) {
+function wallTrigger(trigger: HTMLDivElement | null) {
   return {
     trigger,
     start: "top top",
-    end: () => `+=${travel(track)}`,
-    pin: true,
-    scrub: 0.5,
-    anticipatePin: 1,
+    end: "bottom bottom",
+    scrub: true,
     invalidateOnRefresh: true,
   };
 }
