@@ -13,6 +13,8 @@ if (typeof window !== "undefined") gsap.registerPlugin(ScrollTrigger);
 type Props = { images: OptimizedImage[]; title: string };
 type El = RefObject<HTMLDivElement | null>;
 
+const TRACK = "flex h-[100dvh] items-center px-10 compact:px-[7vw]";
+
 export function CorridorWall({ images, title }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
@@ -20,10 +22,7 @@ export function CorridorWall({ images, title }: Props) {
   useLayoutEffect(() => panWall(wrap, track, !!reduce), [reduce, images.length]);
   return (
     <section ref={wrap} className="relative overflow-hidden bg-paper" onClick={openPrint}>
-      <div
-        ref={track}
-        className={`flex h-[100dvh] items-center px-10 ${reduce ? "overflow-x-auto" : ""}`}
-      >
+      <div ref={track} className={`${TRACK} ${reduce ? "overflow-x-auto" : "w-max min-w-full"}`}>
         {images.map((image, i) => (
           <WallFrame key={image.key} image={image} title={title} index={i} />
         ))}
@@ -46,20 +45,23 @@ function panWall(wrap: El, track: El, reduce: boolean) {
   return () => ctx.revert();
 }
 
+function travel(track: El) {
+  return Math.max(0, track.current!.scrollWidth - window.innerWidth);
+}
+
 function tweenTrack(wrap: El, track: El) {
-  const distance = track.current!.scrollWidth - window.innerWidth;
   gsap.to(track.current, {
-    x: -distance,
+    x: () => -travel(track),
     ease: "none",
-    scrollTrigger: wallTrigger(wrap.current, distance),
+    scrollTrigger: wallTrigger(wrap.current, track),
   });
 }
 
-function wallTrigger(trigger: HTMLDivElement | null, distance: number) {
+function wallTrigger(trigger: HTMLDivElement | null, track: El) {
   return {
     trigger,
     start: "top top",
-    end: () => `+=${distance}`,
+    end: () => `+=${travel(track)}`,
     pin: true,
     scrub: 1,
     invalidateOnRefresh: true,
@@ -71,12 +73,12 @@ function WallFrame(p: { image: OptimizedImage; title: string; index: number }) {
     <button
       type="button"
       data-print={p.index}
-      className="relative mx-6 flex h-[62vh] w-[min(70vw,720px)] shrink-0 items-center justify-center"
+      className="relative mx-6 flex h-[62vh] w-[min(70vw,720px)] shrink-0 items-center justify-center compact:mx-4 compact:h-[70dvh] compact:w-[86vw]"
     >
       <ResponsivePicture
         image={{ ...p.image, alt: `${p.title} ${p.index + 1}` }}
-        sizes="(max-width: 640px) 90vw, 70vw"
-        className="max-h-[62vh] max-w-full object-contain"
+        sizes="(max-width: 1060px) 86vw, 70vw"
+        className="max-h-[62vh] max-w-full object-contain compact:max-h-[70dvh]"
         loading="lazy"
         decoding="async"
       />
