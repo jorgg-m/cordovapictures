@@ -8,7 +8,10 @@ import { ResponsivePicture } from "@/components/ResponsivePicture";
 import type { OptimizedImage } from "@/data/images";
 import { useGalleryStore } from "@/stores/useGalleryStore";
 
-if (typeof window !== "undefined") gsap.registerPlugin(ScrollTrigger);
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+  ScrollTrigger.config({ ignoreMobileResize: true });
+}
 
 type Props = { images: OptimizedImage[]; title: string };
 type El = RefObject<HTMLDivElement | null>;
@@ -41,8 +44,12 @@ function openPrint(e: React.MouseEvent) {
 
 function panWall(wrap: El, track: El, reduce: boolean) {
   if (reduce || !wrap.current || !track.current) return;
+  ScrollTrigger.normalizeScroll(true);
   const ctx = gsap.context(() => tweenTrack(wrap, track), wrap);
-  return () => ctx.revert();
+  return () => {
+    ctx.revert();
+    ScrollTrigger.normalizeScroll(false);
+  };
 }
 
 function travel(track: El) {
@@ -63,7 +70,8 @@ function wallTrigger(trigger: HTMLDivElement | null, track: El) {
     start: "top top",
     end: () => `+=${travel(track)}`,
     pin: true,
-    scrub: 1,
+    scrub: 0.5,
+    anticipatePin: 1,
     invalidateOnRefresh: true,
   };
 }
